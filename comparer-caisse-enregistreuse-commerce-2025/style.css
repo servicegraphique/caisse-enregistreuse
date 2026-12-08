@@ -2717,3 +2717,12 @@ body.body-4 {
   .quick-quote-widget { width: min(440px, calc(100vw - 24px)); padding: 20px; }
   .quick-widget-form .etape-question-2 { font-size: 18px; }
 }
+
+/* Keep every step visible in the panel without an internal scrollbar. */
+.quick-quote-widget { top: 24px; max-height: none; overflow: visible; }
+.quick-widget-form .reponse-choix-unique { min-height: 42px; margin: 4px 0; padding-top: 8px; padding-bottom: 8px; }
+@media (max-width: 680px) {
+  .quick-quote-widget { top: auto; bottom: 8px; max-height: none; overflow: visible; padding: 16px; }
+  .quick-widget-form .reponse-choix-unique { min-height: 39px; margin: 3px 0; padding-top: 7px; padding-bottom: 7px; }
+  .quick-widget-note { margin-top: 9px; }
+}

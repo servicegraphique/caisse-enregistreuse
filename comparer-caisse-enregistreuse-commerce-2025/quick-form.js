@@ -103,7 +103,6 @@
   function fail(message) {
     errorMessage.textContent = message;
     errorMessage.hidden = false;
-    errorMessage.scrollIntoView({ block: 'nearest' });
     return false;
   }
 
