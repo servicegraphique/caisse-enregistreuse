@@ -317,6 +317,7 @@
       },
       numeroVerifie: function () { return verifiedPhone; },
       afficher: function () {
+        if (form.closest && form.closest('.quick-widget-form')) return;
         if (box.scrollIntoView) {
           try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         }
