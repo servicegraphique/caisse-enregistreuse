@@ -124,18 +124,20 @@
   }
 
   function init() {
-    var phone = (function () {
-      var inputs = document.querySelectorAll('input[name]');
-      for (var i = 0; i < inputs.length; i++) {
-        var n = String(inputs[i].name || '').toLowerCase().replace(/[\s_-]+/g, '');
-        if (n === 'telephone' || n === 'phone' || n === 'tel' || /^telephone\d+$/.test(n)) return inputs[i];
-      }
-      return document.querySelector('input[type="tel"]');
-    })();
-    if (!phone) return;
-    var form = phone.form || (phone.closest ? phone.closest('form') : null);
-    if (!form || form.querySelector('.sms-verification')) return;
+    var inputs = document.querySelectorAll('input[name]');
+    var seenForms = [];
+    for (var i = 0; i < inputs.length; i++) {
+      var name = String(inputs[i].name || '').toLowerCase().replace(/[\s_-]+/g, '');
+      if (!(name === 'telephone' || name === 'phone' || name === 'tel' || /^telephone\d+$/.test(name))) continue;
+      var form = inputs[i].form || (inputs[i].closest ? inputs[i].closest('form') : null);
+      if (!form || seenForms.indexOf(form) !== -1 || form.querySelector('.sms-verification')) continue;
+      seenForms.push(form);
+      initForPhone(inputs[i], form);
+    }
+  }
 
+  function initForPhone(phone, form) {
+    form.__smsVerificationReady = true;
     injecterStyles();
 
     var box = document.createElement('div');
@@ -307,7 +309,7 @@
      * API publique utilisee par lead-handler.js pour bloquer l'envoi du
      * lead tant que le numero saisi n'est pas verifie.
      */
-    window.smsVerification = Object.freeze({
+    var smsApi = Object.freeze({
       version: VERSION,
       estVerifie: function (number) {
         var n = number != null ? normalizePhone(number) : currentPhone();
@@ -321,6 +323,8 @@
       },
       reinitialiser: function () { resetAll(''); }
     });
+    form.__smsVerification = smsApi;
+    if (!window.smsVerification) window.smsVerification = smsApi;
   }
 
   if (document.readyState === 'loading') {

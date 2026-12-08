@@ -34,8 +34,9 @@ var UBE_CONFIG = {
 
 (function () {
   'use strict';
-  var form = document.querySelector('form[data-ubepro-lead="1"]');
-  if (!form) return;
+  var forms = document.querySelectorAll('form[data-ubepro-lead="1"]');
+  if (!forms.length) return;
+  Array.prototype.forEach.call(forms, function (form) {
   var CONFIG = Object.assign({}, UBE_CONFIG, window.UBE_CONFIG_OVERRIDE || {});
   var VERSION = '2026-10-27-ubepro.fonctionnel2-sms1';
   var wrap = form.parentElement;
@@ -340,7 +341,7 @@ var UBE_CONFIG = {
   captureTracking(entryUrl);
   captureTracking(window.location.href);
   remplirChampsCaches();
-  window.lpTracking = Object.freeze({
+  if (!window.lpTracking) window.lpTracking = Object.freeze({
     version: VERSION,
     inspect: function () {
       return {
@@ -786,7 +787,7 @@ var UBE_CONFIG = {
       return;
     }
     /* Verification SMS (verification-sms.js) : l'envoi du lead exige un numero verifie. */
-    var smsModule = window.smsVerification;
+    var smsModule = form.__smsVerification || window.smsVerification;
     if (phone && (!smsModule || typeof smsModule.estVerifie !== 'function')) {
       erreur('Vérification par SMS indisponible. Rechargez la page puis réessayez.');
       return;
@@ -866,7 +867,7 @@ var UBE_CONFIG = {
   }, true);
 
   /* ---- API de controle QA ---- */
-  window.lpLead = Object.freeze({
+  if (!window.lpLead) window.lpLead = Object.freeze({
     version: VERSION,
     config: {
       leadApiUrl: CONFIG.leadApiUrl,
@@ -884,4 +885,5 @@ var UBE_CONFIG = {
   /* Aliases historiques du site ubepro (retrocompatibilite) */
   window.ubeproLead = window.agvLead = window.tnsLead = window.lpLead;
   window.ubeproTracking = window.lpTracking;
+  });
 })();
